@@ -11,10 +11,6 @@ interface MongooseCache {
 // This should be set in your environment (e.g., .env.local for Next.js).
 const MONGODB_URI = process.env.MONGODB_URI as string | undefined;
 
-if (!MONGODB_URI) {
-  throw new Error('Please define the MONGODB_URI environment variable inside your environment configuration.');
-}
-
 // In development, Next.js will hot-reload frequently.
 // To prevent creating multiple Mongoose connections, we store the
 // connection state on the global object.
@@ -52,6 +48,9 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
 
   // If a connection attempt is already in progress, reuse that promise.
   if (!cached.promise) {
+      if (!MONGODB_URI) {
+          throw new Error('Please define the MONGODB_URI environment variable inside your environment configuration.');
+      }
     cached.promise = mongoose.connect(MONGODB_URI as string, mongooseOptions).then((mongooseInstance) => {
       return mongooseInstance;
     });
